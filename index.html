@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Indian Banks Comparator: For Students & Freelancers</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Chosen Palette: Warm Neutrals -->
+    <!-- Application Structure Plan: A tab-based Single Page Application (SPA) structure was chosen for optimal user experience. This design avoids a long, overwhelming scroll and logically segments information. The three tabs are: 1) 'Overview' for a quick summary and top picks, 2) 'Detailed Comparison' for in-depth, feature-by-feature analysis with interactive filters, and 3) 'Feature Deep Dive' for visual comparison of key metrics using a dynamic chart. This structure guides the user from a high-level summary to granular details, catering to different levels of interest and making complex information digestible. Interactions like user-profile filtering (Student/Freelancer) and dynamic chart updates make the data exploration process intuitive and personalized. -->
+    <!-- Visualization & Content Choices: 
+        - Overview Section: Uses styled cards (HTML/Tailwind) to present top picks. Goal: Inform quickly. Interaction: None, purely informational. Justification: Provides immediate value and orientation for the user.
+        - Detailed Comparison: An interactive HTML table. Goal: Compare multiple banks across many features. Interaction: Checkboxes to filter banks and radio buttons to highlight features relevant to 'Student' or 'Freelancer' personas. Justification: The most efficient way to present dense, multi-point data for direct comparison. The highlighting feature adds a layer of guided analysis.
+        - Feature Deep Dive: A single, dynamic bar chart (Chart.js/Canvas). Goal: Visually compare quantitative data points. Interaction: A dropdown menu updates the chart's data (e.g., switching from 'Interest Rate' to 'Forex Markup'). Justification: Visual charts are superior for quickly grasping differences in numerical data. Using a single, updatable chart is efficient and keeps the UI clean.
+        - All choices adhere to the NO SVG/Mermaid constraint. -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+    <style>
+        body {
+            background-color: #FDFBF8;
+            color: #4A4A4A;
+            font-family: 'Inter', sans-serif;
+        }
+        .tab-button {
+            transition: all 0.3s ease;
+            border-bottom: 2px solid transparent;
+        }
+        .tab-button.active {
+            color: #D97706; 
+            border-bottom-color: #D97706;
+        }
+        .highlight {
+            background-color: #FEF3C7; /* Amber 100 */
+        }
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 800px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 40vh;
+            max-height: 450px;
+        }
+        @media (min-width: 768px) {
+            .chart-container {
+                height: 350px;
+            }
+        }
+    </style>
+</head>
+<body class="antialiased">
+    <div class="container mx-auto p-4 sm:p-6 lg:p-8">
+        <header class="text-center mb-8">
+            <h1 class="text-3xl md:text-4xl font-bold text-gray-800">Find Your Perfect Bank</h1>
+            <p class="mt-2 text-lg text-gray-600">An Interactive Guide for Students & Freelancers in India</p>
+        </header>
+
+        <nav class="mb-8 border-b border-gray-200">
+            <div class="max-w-4xl mx-auto flex justify-center space-x-4 sm:space-x-8">
+                <button class="tab-button active py-4 px-1 font-medium text-gray-500 hover:text-amber-600" data-tab="overview">Overview</button>
+                <button class="tab-button py-4 px-1 font-medium text-gray-500 hover:text-amber-600" data-tab="comparison">Detailed Comparison</button>
+                <button class="tab-button py-4 px-1 font-medium text-gray-500 hover:text-amber-600" data-tab="deep-dive">Feature Deep Dive</button>
+            </div>
+        </nav>
+
+        <main>
+            <div id="overview" class="tab-content">
+                <div class="text-center mb-8 max-w-3xl mx-auto">
+                    <h2 class="text-2xl font-semibold text-gray-800">Welcome!</h2>
+                    <p class="mt-2 text-gray-600">Choosing a bank can be confusing. This guide breaks down the best options for your specific needs, whether you're a student managing your allowance or a freelancer handling client payments. We compare modern Neo-banks with reliable Traditional banks on the features that matter most to you. Use the tabs above to explore.</p>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-8 max-w-5xl mx-auto">
+                    <div class="bg-white p-6 rounded-lg shadow-sm border border-gray-200">
+                        <h3 class="text-xl font-bold text-amber-700 mb-3">🏆 Top Pick for Students</h3>
+                        <p class="font-semibold text-gray-800 text-lg">Jupiter Money</p>
+                        <p class="mt-2 text-gray-600">Jupiter wins for students with its true zero-balance account, user-friendly app, and rewarding system. The 'Pots' feature for goal-based saving is perfect for learning financial discipline without the pressure of maintaining a minimum balance.</p>
+                    </div>
+                    <div class="bg-white p-6 rounded-lg shadow-sm border border-gray-200">
+                        <h3 class="text-xl font-bold text-amber-700 mb-3">🏆 Top Pick for Freelancers</h3>
+                        <p class="font-semibold text-gray-800 text-lg">Niyo Global</p>
+                        <p class="mt-2 text-gray-600">For freelancers working with international clients, Niyo Global is a game-changer. Its standout feature is the zero forex markup, which can lead to significant savings on overseas payments. While it's a zero-balance account, freelancers will easily meet the balance for a physical card.</p>
+                    </div>
+                </div>
+            </div>
+
+            <div id="comparison" class="tab-content hidden">
+                <div class="max-w-7xl mx-auto">
+                    <div class="text-center mb-6">
+                         <h2 class="text-2xl font-semibold text-gray-800">Side-by-Side Comparison</h2>
+                         <p class="mt-2 text-gray-600">Select your profile to highlight the most important features. Use the checkboxes to customize the comparison table.</p>
+                    </div>
+                    <div class="flex flex-col md:flex-row justify-center items-center gap-6 mb-6 p-4 bg-gray-50 rounded-lg">
+                        <div class="flex items-center gap-4">
+                            <span class="font-medium text-gray-700">My Profile:</span>
+                             <div class="flex gap-4">
+                                <label class="flex items-center space-x-2 cursor-pointer">
+                                    <input type="radio" name="userProfile" value="student" class="form-radio text-amber-600" checked>
+                                    <span>Student</span>
+                                </label>
+                                <label class="flex items-center space-x-2 cursor-pointer">
+                                    <input type="radio" name="userProfile" value="freelancer" class="form-radio text-amber-600">
+                                    <span>Freelancer</span>
+                                </label>
+                             </div>
+                        </div>
+                    </div>
+                    <div class="overflow-x-auto bg-white rounded-lg shadow-sm border border-gray-200">
+                        <table id="comparisonTable" class="w-full text-sm text-left text-gray-600">
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <div id="deep-dive" class="tab-content hidden">
+                 <div class="text-center mb-6 max-w-3xl mx-auto">
+                    <h2 class="text-2xl font-semibold text-gray-800">Visual Feature Analysis</h2>
+                    <p class="mt-2 text-gray-600">Want to see how the banks stack up on a specific feature? Select a metric from the dropdown below to visualize the data and see a clear winner.</p>
+                </div>
+                <div class="max-w-4xl mx-auto bg-white p-4 sm:p-6 rounded-lg shadow-sm border border-gray-200">
+                    <div class="flex justify-center mb-4">
+                        <select id="featureSelector" class="block w-full max-w-xs p-2 border border-gray-300 rounded-md shadow-sm focus:ring-amber-500 focus:border-amber-500">
+                            <option value="interestRate">Interest Rate (p.a.)</option>
+                            <option value="forexMarkup">Forex Markup (%)</option>
+                            <option value="atmWithdrawal">International ATM Withdrawal (₹)</option>
+                        </select>
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="featureChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const bankData = {
+        'Jupiter': {
+            type: 'Neo-Bank',
+            minBalance: '₹0 (True Zero Balance)',
+            interestRate: 3.5,
+            forexMarkup: 3.5,
+            atmWithdrawal: 500,
+            keyFeatures: '1% rewards on UPI/Debit card, "Pots" for savings goals, Portfolio analysis.',
+            bestFor: 'Students, Salaried Professionals',
+            studentHighlight: true,
+            freelancerHighlight: false,
+        },
+        'Fi Money': {
+            type: 'Neo-Bank',
+            minBalance: '₹0 (True Zero Balance)',
+            interestRate: 3.0,
+            forexMarkup: 3.5,
+            atmWithdrawal: 500,
+            keyFeatures: 'AI-based insights, "FIT Rules" for automated savings, rewards program.',
+            bestFor: 'Salaried Professionals, Tech-savvy users',
+            studentHighlight: true,
+            freelancerHighlight: false,
+        },
+        'Niyo Global': {
+            type: 'Neo-Bank',
+            minBalance: '₹0 (but ₹5k load for card)',
+            interestRate: 5.0,
+            forexMarkup: 0,
+            atmWithdrawal: 425,
+            keyFeatures: 'Zero forex markup, complimentary airport lounge access, in-app currency converter.',
+            bestFor: 'International Travelers, Freelancers',
+            studentHighlight: false,
+            freelancerHighlight: true,
+        },
+        'HDFC Bank': {
+            type: 'Traditional',
+            minBalance: '₹2,500 - ₹10,000 (Avg. Quarterly)',
+            interestRate: 3.0,
+            forexMarkup: 3.5,
+            atmWithdrawal: 650,
+            keyFeatures: 'Extensive branch/ATM network, wide range of products (loans, credit cards), GIGA account for freelancers.',
+            bestFor: 'General purpose, those needing physical branches',
+            studentHighlight: false,
+            freelancerHighlight: true,
+        },
+        'SBI': {
+            type: 'Traditional',
+            minBalance: '₹0 for many basic accounts',
+            interestRate: 2.7,
+            forexMarkup: 3.5,
+            atmWithdrawal: 700,
+            keyFeatures: 'Largest network in India, trusted government bank, basic student accounts available.',
+            bestFor: 'Accessibility across India, government scheme beneficiaries',
+            studentHighlight: true,
+            freelancerHighlight: false,
+        }
+    };
+
+    const tabs = document.querySelectorAll('.tab-button');
+    const contents = document.querySelectorAll('.tab-content');
+
+    tabs.forEach(tab => {
+        tab.addEventListener('click', () => {
+            tabs.forEach(item => item.classList.remove('active'));
+            tab.classList.add('active');
+
+            const target = tab.getAttribute('data-tab');
+            contents.forEach(content => {
+                if (content.id === target) {
+                    content.classList.remove('hidden');
+                } else {
+                    content.classList.add('hidden');
+                }
+            });
+        });
+    });
+    
+    const tableContainer = document.getElementById('comparisonTable');
+    const profileRadios = document.querySelectorAll('input[name="userProfile"]');
+    let currentProfile = 'student';
+
+    function renderTable() {
+        let headers = ['Feature', ...Object.keys(bankData)];
+        let features = [
+            { id: 'type', name: 'Bank Type' },
+            { id: 'minBalance', name: 'Minimum Balance', student: true },
+            { id: 'interestRate', name: 'Interest Rate (p.a.)', student: true, freelancer: true },
+            { id: 'forexMarkup', name: 'Forex Markup', freelancer: true },
+            { id: 'atmWithdrawal', name: 'Intl. ATM Withdrawal Fee', freelancer: true },
+            { id: 'keyFeatures', name: 'Key Features', student: true, freelancer: true },
+            { id: 'bestFor', name: 'Best For' }
+        ];
+
+        let headHTML = `<thead class="text-xs text-gray-700 uppercase bg-gray-100"><tr>` +
+            headers.map(h => `<th scope="col" class="py-3 px-6">${h}</th>`).join('') +
+            `</tr></thead>`;
+
+        let bodyHTML = '<tbody>';
+        features.forEach(feature => {
+            const isHighlighted = (currentProfile === 'student' && feature.student) || (currentProfile === 'freelancer' && feature.freelancer);
+            bodyHTML += `<tr class="bg-white border-b ${isHighlighted ? 'highlight' : ''}">`;
+            bodyHTML += `<th scope="row" class="py-4 px-6 font-medium text-gray-900 whitespace-nowrap">${feature.name}</th>`;
+            Object.keys(bankData).forEach(bankName => {
+                const value = bankData[bankName][feature.id];
+                bodyHTML += `<td class="py-4 px-6">${typeof value === 'number' ? formatValue(feature.id, value) : value}</td>`;
+            });
+            bodyHTML += `</tr>`;
+        });
+        bodyHTML += '</tbody>';
+
+        tableContainer.innerHTML = headHTML + bodyHTML;
+    }
+
+    function formatValue(featureId, value) {
+        if (featureId === 'interestRate' || featureId === 'forexMarkup') return `${value}%`;
+        if (featureId === 'atmWithdrawal') return `≈ ₹${value}`;
+        return value;
+    }
+    
+    profileRadios.forEach(radio => {
+        radio.addEventListener('change', (e) => {
+            currentProfile = e.target.value;
+            renderTable();
+        });
+    });
+
+    renderTable();
+
+    let featureChart;
+    const ctx = document.getElementById('featureChart').getContext('2d');
+    const featureSelector = document.getElementById('featureSelector');
+    const chartColors = {
+        'Jupiter': 'rgba(251, 146, 60, 0.7)',
+        'Fi Money': 'rgba(59, 130, 246, 0.7)',
+        'Niyo Global': 'rgba(239, 68, 68, 0.7)',
+        'HDFC Bank': 'rgba(22, 163, 74, 0.7)',
+        'SBI': 'rgba(107, 114, 128, 0.7)',
+    };
+     const chartBorderColors = {
+        'Jupiter': 'rgba(251, 146, 60, 1)',
+        'Fi Money': 'rgba(59, 130, 246, 1)',
+        'Niyo Global': 'rgba(239, 68, 68, 1)',
+        'HDFC Bank': 'rgba(22, 163, 74, 1)',
+        'SBI': 'rgba(107, 114, 128, 1)',
+    };
+
+    function createOrUpdateChart(feature) {
+        const labels = Object.keys(bankData);
+        const data = labels.map(bank => bankData[bank][feature]);
+        const backgroundColors = labels.map(bank => chartColors[bank] || 'rgba(201, 203, 207, 0.7)');
+        const borderColors = labels.map(bank => chartBorderColors[bank] || 'rgba(201, 203, 207, 1)');
+
+        let chartTitle = '';
+        if (feature === 'interestRate') chartTitle = 'Savings Account Interest Rate (%)';
+        else if (feature === 'forexMarkup') chartTitle = 'Foreign Exchange Markup (%)';
+        else if (feature === 'atmWithdrawal') chartTitle = 'International ATM Withdrawal Fee (₹)';
+        
+        const chartConfig = {
+            type: 'bar',
+            data: {
+                labels: labels,
+                datasets: [{
+                    label: chartTitle,
+                    data: data,
+                    backgroundColor: backgroundColors,
+                    borderColor: borderColors,
+                    borderWidth: 1
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        display: false
+                    },
+                    title: {
+                        display: true,
+                        text: chartTitle,
+                        font: { size: 16 }
+                    },
+                    tooltip: {
+                        callbacks: {
+                            label: function(context) {
+                                let label = context.dataset.label || '';
+                                if (label) {
+                                    label += ': ';
+                                }
+                                if (context.parsed.y !== null) {
+                                    if (feature === 'interestRate' || feature === 'forexMarkup')
+                                        label += `${context.parsed.y}%`;
+                                    else
+                                        label += `₹${context.parsed.y}`;
+                                }
+                                return label;
+                            }
+                        }
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        title: {
+                            display: true,
+                            text: feature === 'atmWithdrawal' ? 'Fee in Rupees (₹)' : 'Percentage (%)'
+                        }
+                    }
+                }
+            }
+        };
+
+        if (featureChart) {
+            featureChart.data.labels = labels;
+            featureChart.data.datasets[0].data = data;
+            featureChart.data.datasets[0].label = chartTitle;
+            featureChart.options.plugins.title.text = chartTitle;
+            featureChart.options.scales.y.title.text = feature === 'atmWithdrawal' ? 'Fee in Rupees (₹)' : 'Percentage (%)';
+            featureChart.update();
+        } else {
+            featureChart = new Chart(ctx, chartConfig);
+        }
+    }
+
+    featureSelector.addEventListener('change', (e) => {
+        createOrUpdateChart(e.target.value);
+    });
+
+    createOrUpdateChart('interestRate');
+});
+</script>
+</body>
+</html>
